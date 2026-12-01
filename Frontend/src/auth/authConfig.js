@@ -22,8 +22,9 @@ const msalConfig = {
     redirectUri: window.location.origin,
     postLogoutRedirectUri: window.location.origin,
   },
+  // Tokens live only as long as the tab: closing it signs the user out of this app.
   cache: {
-    cacheLocation: "localStorage",
+    cacheLocation: "sessionStorage",
   },
 };
 

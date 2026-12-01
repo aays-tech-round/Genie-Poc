@@ -6,9 +6,8 @@ import { ChevronDown, LogOut } from 'lucide-react';
 import Avatar from '@/components/ui/Avatar';
 import { Menu, MenuItem } from '@/components/ui/Menu';
 import Modal from '@/components/ui/Modal';
+import { dialogButton } from '@/components/ui/classes';
 import { cn } from '@/lib/utils';
-
-const dialogButton = 'rounded-full px-4 py-[0.55rem] text-[0.9rem] font-medium transition-colors';
 
 // Account row at the bottom of the sidebar: shows who is signed in and opens a menu with Log out.
 export default function UserMenu() {
