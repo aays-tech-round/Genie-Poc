@@ -8,6 +8,7 @@ import { GenieMark } from "@/components/ui/GenieLogo";
 import { databricksLogo } from "@/components/login/assets";
 import { loginRequest, missingConfig, missingConfigMessage } from "./authConfig";
 import { getAuthErrorMessage } from "./authErrors";
+import { markActivity } from "./idleSession";
 
 const LoginPage = () => {
   const { instance } = useMsal();
@@ -35,6 +36,7 @@ const LoginPage = () => {
         throw new Error("Login failed. No account returned.");
       }
       instance.setActiveAccount(loginResponse.account);
+      markActivity(); // start the idle timer fresh, not from a previous session
       window.location.replace("/");
     } catch (err) {
       console.error("Login failed", err);

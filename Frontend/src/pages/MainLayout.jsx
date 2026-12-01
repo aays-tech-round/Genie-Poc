@@ -1,5 +1,6 @@
 import "@/styles/globals.css";
 import AuthProvider from "@/auth/AuthProvider";
+import IdleLogout from "@/auth/IdleLogout";
 import ProtectedRoute from "@/auth/ProtectedRoute";
 import { applySavedTheme } from "@/lib/theme";
 import Home from "./Home";
@@ -13,6 +14,7 @@ export default function MainLayout() {
       <title>Databricks Genie</title>
       <ProtectedRoute>
         <Home />
+        <IdleLogout />
       </ProtectedRoute>
     </AuthProvider>
   );
