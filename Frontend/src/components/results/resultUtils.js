@@ -1,5 +1,5 @@
 
-export const MAX_BARS = 50;
+export const MAX_BARS = 100; // both charts scroll, so the cap only keeps them responsive
 
 export const toNumber = (v) => {
   if (v === null || v === undefined || v === '') return null;

@@ -6,6 +6,7 @@ import './charts.css';
 
 
 const ROW = 34; // px per row
+const MAX_HEIGHT = 420; // ~12 rows; more than that scrolls inside the card
 const nameTick = { fill: 'var(--secondary)', fontSize: 12 };
 const valueTick = { fill: 'var(--primary)', fontSize: 12, fontWeight: 600 };
 
@@ -29,30 +30,33 @@ export default function BarChart({ rows, label, metric }) {
 
   return (
     <div className="viz">
-      <ResponsiveContainer width="100%" height={data.length * ROW + 8}>
-        <RBarChart data={data} layout="vertical" margin={{ top: 4, right: valueWidth, left: 0, bottom: 4 }} barCategoryGap={8}>
-          <XAxis type="number" hide domain={[(min) => Math.min(0, min), (max) => Math.max(0, max)]} />
-          <YAxis
-            type="category"
-            dataKey="name"
-            width={nameWidth}
-            tick={nameTick}
-            tickLine={false}
-            axisLine={false}
-            tickFormatter={(v) => truncate(v, Math.floor((nameWidth - 20) / 8))}
-          />
-          <Tooltip content={<ChartTooltip />} cursor={barCursor} />
-          <Bar
-            dataKey="value"
-            name={prettyName(metric)}
-            fill={seriesColor(0)}
-            radius={5}
-            maxBarSize={20}
-            background={trackWithValue}
-            {...animation}
-          />
-        </RBarChart>
-      </ResponsiveContainer>
+      {/* Fixed height: many rows scroll inside the card instead of stretching the page */}
+      <div className="overflow-x-hidden overflow-y-auto scrollbar-thin" style={{ maxHeight: MAX_HEIGHT }}>
+        <ResponsiveContainer width="100%" height={data.length * ROW + 8}>
+          <RBarChart data={data} layout="vertical" margin={{ top: 4, right: valueWidth, left: 0, bottom: 4 }} barCategoryGap={8}>
+            <XAxis type="number" hide domain={[(min) => Math.min(0, min), (max) => Math.max(0, max)]} />
+            <YAxis
+              type="category"
+              dataKey="name"
+              width={nameWidth}
+              tick={nameTick}
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(v) => truncate(v, Math.floor((nameWidth - 20) / 8))}
+            />
+            <Tooltip content={<ChartTooltip />} cursor={barCursor} />
+            <Bar
+              dataKey="value"
+              name={prettyName(metric)}
+              fill={seriesColor(0)}
+              radius={5}
+              maxBarSize={20}
+              background={trackWithValue}
+              {...animation}
+            />
+          </RBarChart>
+        </ResponsiveContainer>
+      </div>
 
       {rows.length > MAX_BARS && (
         <div className="mt-[0.6rem] text-[0.78rem] text-secondary">Showing the first {MAX_BARS} of {rows.length} rows. See the table for all rows.</div>
