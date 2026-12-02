@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useEffect, useRef, useState } from 'react';
+import { Bar, BarChart, CartesianGrid, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { MAX_BARS, SERIES_COUNT, toNumber, fmtCompact, formatLabel, prettyName, seriesColor, canStack } from '../resultUtils';
 import { animation, axisTick, barCursor, gridStroke, niceTicks, seriesKey, truncate } from './chartTheme';
 import ChartLegend from './ChartLegend';
@@ -14,6 +14,8 @@ const MODES = ['grouped', 'stacked'];
 
 const HEIGHT = 300;
 const MIN_GROUP = 36; // narrowest a category gets before the chart scrolls sideways
+const LABEL_CHARS = 14; // longer category names are cut with …
+const CHAR_PX = 6.5; // ~width of one character at the 11px axis font
 // The first metric Genie returned is the main one and is always shown. Another metric starts
 // hidden when it is more than 50x larger or smaller than it: on the shared axis one of the two
 // would be a flat line. The legend can turn it on.
@@ -46,6 +48,16 @@ export default function ColumnChart({ rows, label, metrics }) {
       return next;
     });
 
+  // Width of the scrolling area, measured here so the chart is exactly that wide unless the
+  // columns need more; only then does it scroll.
+  const scrollBox = useRef(null);
+  const [boxWidth, setBoxWidth] = useState(0);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setBoxWidth(Math.floor(entry.contentRect.width)));
+    observer.observe(scrollBox.current);
+    return () => observer.disconnect();
+  }, []);
+
   const [mode, setMode] = useState('grouped');
   const visible = series.filter((s) => !hidden.has(s.key));
   const stackable = canStack(rows, visible.map((s) => s.key));
@@ -56,7 +68,23 @@ export default function ColumnChart({ rows, label, metrics }) {
     : data.flatMap((d) => visible.map((s) => d[s.dataKey])).filter((v) => v !== null);
   const ticks = niceTicks(Math.min(...values), Math.max(...values));
   const hasNegative = ticks[0] < 0;
-  const minWidth = data.length * (stacked ? MIN_GROUP : Math.max(MIN_GROUP, visible.length * 14 + 12));
+  // Every category gets room for its own name, so all names show (the chart scrolls instead).
+  const labelWidth = Math.min(LABEL_CHARS, Math.max(...data.map((d) => d.name.length))) * CHAR_PX + 10;
+  const barsWidth = stacked ? 0 : visible.length * 14 + 12;
+  const minWidth = data.length * Math.max(MIN_GROUP, labelWidth, barsWidth);
+  const axisWidth = Math.max(...ticks.map((t) => fmtCompact.format(t).length)) * CHAR_PX + 14;
+  // The value axis sits in its own chart outside the scroll area, so it stays put while the
+  // columns scroll. Both charts share these, so their gridlines and ticks line up.
+  const valueAxis = {
+    ticks,
+    domain: [ticks[0], ticks[ticks.length - 1]],
+    tick: axisTick,
+    tickLine: false,
+    axisLine: false,
+    tickFormatter: (v) => fmtCompact.format(v),
+    width: axisWidth,
+  };
+  const margin = { top: 8, right: 8, left: 0, bottom: 0 };
 
   return (
     <div className="viz">
@@ -83,30 +111,33 @@ export default function ColumnChart({ rows, label, metrics }) {
         )}
       </div>
 
-      {/* Scrolls sideways when there are too many categories to fit */}
-      <div className="overflow-x-auto overflow-y-hidden scrollbar-thin">
-        <div style={{ minWidth }}>
-          <ResponsiveContainer width="100%" height={HEIGHT}>
-            <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={2} barCategoryGap="28%">
+      <div className="flex items-start">
+        <BarChart width={axisWidth} height={HEIGHT} data={data} margin={{ ...margin, right: 0 }} className="shrink-0">
+          {/* Invisible, but takes the category axis's height so the value ticks line up */}
+          <XAxis dataKey="name" tick={false} tickLine={false} axisLine={false} />
+          <YAxis {...valueAxis} />
+          {/* Invisible: Recharts draws an axis only when the chart has something plotted */}
+          <Bar dataKey={visible[0].dataKey} fillOpacity={0} isAnimationActive={false} />
+        </BarChart>
+
+        {/* Scrolls sideways when there are too many categories to fit */}
+        <div
+          ref={scrollBox}
+          className="min-w-0 flex-1 overflow-y-hidden scrollbar-thin"
+          style={{ minHeight: HEIGHT, overflowX: minWidth > boxWidth ? 'auto' : 'hidden' }}
+        >
+          {boxWidth > 0 && (
+            <BarChart width={Math.max(boxWidth, minWidth)} height={HEIGHT} data={data} margin={margin} barGap={2} barCategoryGap="28%">
               <CartesianGrid vertical={false} stroke={gridStroke} />
               <XAxis
                 dataKey="name"
                 tick={axisTick}
                 tickLine={false}
                 axisLine={{ stroke: gridStroke }}
-                tickFormatter={(v) => truncate(v, 14)}
-                interval="preserveStartEnd"
-                minTickGap={8}
+                tickFormatter={(v) => truncate(v, LABEL_CHARS)}
+                interval={0}
               />
-              <YAxis
-                ticks={ticks}
-                domain={[ticks[0], ticks[ticks.length - 1]]}
-                tick={axisTick}
-                tickLine={false}
-                axisLine={false}
-                tickFormatter={(v) => fmtCompact.format(v)}
-                width="auto"
-              />
+              <YAxis {...valueAxis} hide />
               {hasNegative && <ReferenceLine y={0} stroke="var(--secondary)" strokeOpacity={0.6} />}
               <Tooltip content={<ChartTooltip total={stacked} />} cursor={barCursor} />
               {visible.map((s, i) => (
@@ -126,7 +157,7 @@ export default function ColumnChart({ rows, label, metrics }) {
                 />
               ))}
             </BarChart>
-          </ResponsiveContainer>
+          )}
         </div>
       </div>
 
