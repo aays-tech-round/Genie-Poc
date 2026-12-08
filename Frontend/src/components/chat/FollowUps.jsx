@@ -1,6 +1,5 @@
 import { CornerDownRight } from 'lucide-react';
 
-// Genie's suggested next questions under the latest answer; clicking one asks it.
 export default function FollowUps({ questions, onAsk, disabled }) {
   if (!questions?.length) return null;
 

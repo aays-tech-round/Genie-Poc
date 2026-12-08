@@ -2,8 +2,6 @@ import Spinner from '@/components/ui/Spinner';
 import { cn } from '@/lib/utils';
 import MicrosoftLogo from './MicrosoftLogo';
 
-// "Continue with Microsoft" button. Greyed out when sign-in isn't configured;
-// shows a spinner while the Microsoft popup is open.
 export default function SignInButton({ loading, notConfigured, onClick, describedBy }) {
   return (
     <button
@@ -26,7 +24,6 @@ export default function SignInButton({ loading, notConfigured, onClick, describe
       )}
     >
       {loading ? (
-        // Keeps turning (slower) even with reduced motion, so the wait still reads as progress
         <Spinner
           tone="inverse"
           className="size-[18px] flex-none motion-reduce:animate-[spin_1.6s_linear_infinite]!"

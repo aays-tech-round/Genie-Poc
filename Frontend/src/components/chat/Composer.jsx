@@ -21,12 +21,10 @@ export default function Composer({ value, onChange, onSubmit, busy, placeholder,
     const height = value ? Math.min(Math.ceil(el.scrollHeight), MAX_HEIGHT) : SINGLE_LINE;
     el.style.height = `${Math.max(height, SINGLE_LINE)}px`;
     el.style.overflowY = el.scrollHeight > MAX_HEIGHT ? 'auto' : 'hidden';
-    // Keep the send button centred on one line, and pinned to the bottom once the text wraps
     el.form?.toggleAttribute('data-multiline', height > SINGLE_LINE + 4);
   }, [value]);
 
   const handleKeyDown = (e) => {
-    // isComposing: don't send mid-word while an IME (e.g. Japanese input) is open
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       if (canSend) onSubmit(e);
