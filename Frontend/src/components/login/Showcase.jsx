@@ -4,8 +4,6 @@ import { databricksLogo } from './assets';
 
 const STEPS = ['Ask a question', 'Genie writes the SQL', 'Get trusted answers'];
 
-// Left column of the login page: branding, pitch, data visual and the three steps.
-// Its ::before is a faint dot grid, fading out toward the edges. Hidden on phones.
 export default function Showcase() {
   return (
     <section

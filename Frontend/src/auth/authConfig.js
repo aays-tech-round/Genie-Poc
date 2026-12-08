@@ -22,7 +22,6 @@ const msalConfig = {
     redirectUri: window.location.origin,
     postLogoutRedirectUri: window.location.origin,
   },
-  // Tokens live only as long as the tab: closing it signs the user out of this app.
   cache: {
     cacheLocation: "sessionStorage",
   },
@@ -38,7 +37,6 @@ export const msalInstance =
 
 const msalReady = msalInstance ? msalInstance.initialize() : Promise.resolve();
 
-// Window names MSAL gives its popups ("msal.<id>"); see isInPopup() in msal-browser.
 export const isMsalPopup = () =>
   typeof window !== "undefined" &&
   !!window.opener &&
@@ -46,11 +44,8 @@ export const isMsalPopup = () =>
   typeof window.name === "string" &&
   window.name.indexOf("msal.") === 0;
 
-// Popup errors that mean the browser blocked or closed the window before it could open.
 const POPUP_BLOCKED = new Set(["popup_window_error", "empty_window_error"]);
 
-// getToken runs in the background (polling, loading chats), not from a click, so a popup may be
-// blocked. Then the whole page goes to Microsoft sign-in instead; MsalProvider finishes it on return.
 const signInAgain = async (request) => {
   try {
     return (await msalInstance.acquireTokenPopup(request)).accessToken;
@@ -61,7 +56,6 @@ const signInAgain = async (request) => {
   }
 };
 
-// Access token for the protected API: silent first, then sign-in again if interaction is required.
 export const getToken = async () => {
   if (!msalInstance) {
     throw new Error(

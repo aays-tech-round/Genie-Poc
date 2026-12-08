@@ -2,8 +2,6 @@ import TypingDots from '@/components/ui/TypingDots';
 import { cn } from '@/lib/utils';
 import { GenieMark } from '@/components/ui/GenieLogo';
 
-// Floating analytics card over the graph. Sizes use --u (one design pixel, set on the
-// stage) so the cards scale with their % positions instead of overlapping on short screens.
 const card =
   'absolute rounded-[calc(var(--u)*14)] border border-line bg-main px-[calc(var(--u)*14)] py-[calc(var(--u)*12)] shadow-lg backdrop-blur-[10px] backdrop-saturate-140 will-change-transform';
 const cardLabel = 'text-[length:calc(var(--u)*11)] font-medium tracking-[0.02em] text-secondary uppercase';

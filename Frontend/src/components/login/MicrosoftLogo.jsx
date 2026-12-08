@@ -1,4 +1,3 @@
-// Brand logo (Microsoft's own artwork), so it stays an inline SVG rather than lucide-react.
 export default function MicrosoftLogo({ className }) {
   return (
     <svg className={className} viewBox="0 0 21 21" aria-hidden="true">

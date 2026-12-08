@@ -11,8 +11,6 @@ const SAVE_EVERY_MS = 5000; // at most one localStorage write per 5s while the u
 
 const formatCountdown = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-// Signs the user out after IDLE_TIMEOUT_MS without activity in any tab, warning them first.
-// Render it only for a signed-in user.
 export default function IdleLogout() {
   const { instance } = useMsal();
   const [secondsLeft, setSecondsLeft] = useState(null); // set while the warning is shown
@@ -25,8 +23,6 @@ export default function IdleLogout() {
     try {
       await instance.logoutRedirect({ account: instance.getActiveAccount() ?? undefined });
     } catch (err) {
-      // e.g. another sign-in window is open: still end the session in this browser.
-      console.error("Idle sign-out failed, clearing the local session instead", err);
       await instance.clearCache();
       window.location.replace("/login");
     }
@@ -46,14 +42,12 @@ export default function IdleLogout() {
     }
   });
 
-  // While the warning is open only "Stay signed in" keeps the session, not stray clicks or keys.
   const onActivity = useEffectEvent((lastSave) => {
     if (warning || Date.now() - lastSave.current < SAVE_EVERY_MS) return;
     lastSave.current = Date.now();
     markActivity();
   });
 
-  // Checks every second, and at once when the tab is shown again (timers slow down in hidden tabs).
   useEffect(() => {
     const run = () => check();
     run();

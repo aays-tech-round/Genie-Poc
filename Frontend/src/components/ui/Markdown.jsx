@@ -1,6 +1,3 @@
-// Small Markdown renderer for Genie's text answers. Builds React elements
-// directly (no innerHTML), covering what Genie actually returns: headings,
-// paragraphs, lists, tables, code, quotes, rules and inline emphasis/links.
 
 const SAFE_URL = /^(https?:|mailto:)/i;
 
@@ -8,9 +5,7 @@ const HEADING_SIZES = { h3: 'text-[1.125rem]', h4: 'text-[1.025rem]' };
 const LIST = 'space-y-[0.3rem] pl-[1.4rem] marker:text-secondary';
 const CELL = 'border-b border-line px-[0.9rem] py-[0.55rem] text-left';
 
-// Inline: `code`, **bold**, __bold__, *italic*, _italic_, [text](url).
-// Underscore emphasis must sit on word boundaries so column names like
-// total_sales_amount stay intact.
+
 const INLINE = /(`[^`]+`)|(\*\*[^*]+\*\*|(?<!\w)__[^_]+__(?!\w))|(\*[^*\s][^*]*\*|(?<!\w)_[^_\s][^_]*_(?!\w))|(\[[^\]]+\]\([^)\s]+\))/;
 
 function renderInline(text, keyPrefix = 'i') {

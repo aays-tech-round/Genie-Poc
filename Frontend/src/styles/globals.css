@@ -1,18 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
-/* The app's one stylesheet, loaded by both layouts (chat and login). Components are
-   styled with Tailwind classes; this file holds what classes can't: the design
-   tokens, base element styles, keyframes and a few shared utilities. */
 
-/* `dark:` follows the theme toggle (data-theme on <html>), not the OS setting */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/* ───────────── Colours: the only 11 in the app ─────────────
-   Change the look here and nowhere else. Each is a Tailwind class too:
-   bg-main, bg-soft, border-line, text-primary, text-secondary, bg-accent, text-danger…
-   Light is the default; [data-theme="dark"] on <html> (set by applySavedTheme() (lib/theme.js) in
-   MainLayout) swaps in the dark values. The login screen is always light. */
+
 :root {
   color-scheme: light;
 

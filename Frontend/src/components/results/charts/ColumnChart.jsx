@@ -16,9 +16,6 @@ const HEIGHT = 300;
 const MIN_GROUP = 36; // narrowest a category gets before the chart scrolls sideways
 const LABEL_CHARS = 14; // longer category names are cut with …
 const CHAR_PX = 6.5; // ~width of one character at the 11px axis font
-// The first metric Genie returned is the main one and is always shown. Another metric starts
-// hidden when it is more than 50x larger or smaller than it: on the shared axis one of the two
-// would be a flat line. The legend can turn it on.
 const SCALE_RATIO = 50;
 
 export default function ColumnChart({ rows, label, metrics }) {

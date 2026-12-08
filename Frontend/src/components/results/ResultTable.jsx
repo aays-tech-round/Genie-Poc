@@ -3,9 +3,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { isNumericColumn, isYear, toNumber, formatCell, prettyName } from './resultUtils';
 import { cn } from '@/lib/utils';
 
-// The full query result as a table. Click a column header to sort by it (highest / Z first,
-// then lowest / A first, then back to Genie's order). Number columns are right-aligned with
-// tabular figures so digits line up; the header stays visible while the body scrolls.
+
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 const cellX = 'px-4 max-sm:px-3';

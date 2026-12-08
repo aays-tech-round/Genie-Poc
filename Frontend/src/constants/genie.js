@@ -5,7 +5,6 @@ export const GENIE_API_BASE =
 export const TERMINAL_STATUSES = ['COMPLETED', 'FAILED', 'CANCELLED', 'QUERY_RESULT_EXPIRED'];
 export const FAILED_STATUSES = ['FAILED', 'CANCELLED', 'QUERY_RESULT_EXPIRED'];
 
-// Polling backs off from 1s to 2s (short enough to catch each progress step) and gives up after 10 minutes.
 export const POLL_INITIAL_DELAY_MS = 1000;
 export const POLL_MAX_DELAY_MS = 2000;
 export const POLL_TIMEOUT_MS = 10 * 60 * 1000;

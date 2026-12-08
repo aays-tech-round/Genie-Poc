@@ -1,6 +1,5 @@
 import { BrowserAuthError, BrowserAuthErrorCodes } from "@azure/msal-browser";
 
-// Turns MSAL / Entra ID errors into messages for the login screen.
 export const getAuthErrorMessage = (error) => {
   if (!error) return "";
 

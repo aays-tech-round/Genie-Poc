@@ -1,8 +1,7 @@
 import { GENIE_API_BASE } from '@/constants/genie';
 import { getToken } from '@/auth/authConfig';
 
-// Thrown when the backend answers with an HTTP error, so callers can tell it apart
-// from a network failure (which is worth retrying).
+
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);
@@ -53,7 +52,6 @@ export function askGenie(content, conversationId) {
 }
 
 // Current state of an answer: status, status_message, summary, data, error, ...
-// Throws ApiError when the backend returns an HTTP error.
 export function getMessageStatus(messageId, conversationId) {
   const params = new URLSearchParams({ conversation_id: conversationId });
   return request(`/status/${encodeURIComponent(messageId)}?${params}`);
